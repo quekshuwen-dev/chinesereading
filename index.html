@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Reading Star · 朗读小星星</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A; --ink-soft:#54628a;
+    --gold:#F5B841; --gold-deep:#E39A16;
+    --coral:#FF6B6B; --coral-deep:#E24E4E;
+    --mint:#2FB183; --mint-soft:#E4F6EE;
+    --paper:#FFFDF7; --sky:#EAF1FB; --sky-deep:#D6E4F7;
+    --line:#E6E0D0; --shadow:0 10px 30px rgba(27,42,74,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",-apple-system,"Noto Sans SC",sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, #FFF6DE 0%, rgba(255,246,222,0) 60%),
+      radial-gradient(900px 500px at -10% 0%, #EAF1FB 0%, rgba(234,241,251,0) 55%),
+      var(--sky);
+    -webkit-tap-highlight-color:transparent;padding-bottom:40px;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:14px 16px 0}
+
+  .banner{background:#FFE0E0;border:1.5px solid var(--coral);color:#7a1f1f;border-radius:14px;
+    padding:11px 14px;margin:0 4px 14px;font-size:13px;line-height:1.5;font-weight:700;display:none}
+  .banner.show{display:block}
+
+  header{display:flex;align-items:center;gap:12px;padding:6px 4px 14px}
+  .logo{width:46px;height:46px;flex:none;border-radius:14px;
+    background:linear-gradient(150deg,var(--gold),var(--gold-deep));display:grid;place-items:center;
+    font-size:26px;box-shadow:0 6px 16px rgba(227,154,22,.4);transform:rotate(-6deg)}
+  h1{font-family:"Baloo 2",cursive;font-weight:800;font-size:22px;margin:0;line-height:1.05}
+  h1 small{display:block;font-family:"Noto Sans SC";font-weight:500;font-size:13px;color:var(--ink-soft)}
+  .langbtn{margin-left:auto;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+    font-family:"Baloo 2";font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer}
+
+  .jar{display:flex;align-items:center;gap:14px;background:var(--paper);border:1.5px solid var(--line);
+    border-radius:20px;padding:12px 16px;margin:0 4px 16px;box-shadow:var(--shadow)}
+  .jarmeter{flex:1}
+  .jarnum{font-family:"Baloo 2";font-weight:800;font-size:26px;line-height:1}
+  .jarnum b{color:var(--gold-deep)}
+  .jarlbl{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-top:2px}
+  .stars{font-size:22px;letter-spacing:2px;filter:drop-shadow(0 2px 3px rgba(227,154,22,.35))}
+
+  .steps{display:flex;gap:8px;margin:0 4px 16px}
+  .step{flex:1;cursor:pointer;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;
+    padding:11px 6px;text-align:center;color:var(--ink-soft);font-family:"Baloo 2";font-weight:700;
+    font-size:13.5px;transition:.15s}
+  .step .n{display:block;font-size:16px}
+  .step.on{background:linear-gradient(150deg,#fff,#FFF3D6);color:var(--ink);border-color:var(--gold);
+    box-shadow:0 6px 14px rgba(227,154,22,.22)}
+
+  .card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px;
+    margin:0 4px 16px;box-shadow:var(--shadow)}
+  .card h2{font-family:"Baloo 2";font-weight:800;font-size:17px;margin:0 0 4px}
+  .hint{font-size:13px;color:var(--ink-soft);margin:0 0 14px;line-height:1.45}
+
+  .btn{border:none;cursor:pointer;font-family:"Baloo 2";font-weight:700;border-radius:14px;
+    padding:14px 16px;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;transition:transform .06s, filter .15s}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.gold{background:linear-gradient(150deg,var(--gold),var(--gold-deep));color:#3d2a00}
+  .btn.coral{background:linear-gradient(150deg,var(--coral),var(--coral-deep));color:#fff}
+  .btn.mint{background:linear-gradient(150deg,#43C795,var(--mint));color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .mt{margin-top:10px}
+
+  textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:14px;padding:14px;
+    font-family:"Noto Sans SC";font-size:19px;line-height:1.7;color:var(--ink);background:#fff;resize:vertical}
+  textarea:focus{outline:2px solid var(--gold)}
+  input[type=file]{display:none}
+
+  .ocrbar{height:10px;background:var(--sky-deep);border-radius:999px;overflow:hidden;margin-top:12px;display:none}
+  .ocrbar.show{display:block}
+  .ocrfill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .2s}
+  .ocrmsg{font-size:12.5px;color:var(--ink-soft);margin-top:6px;text-align:center;font-weight:700}
+
+  .reader{font-family:"Noto Sans SC";font-size:30px;line-height:1.95;letter-spacing:1px;background:#fff;
+    border:1.5px solid var(--line);border-radius:16px;padding:18px 16px;min-height:80px}
+  .sent{padding:2px 5px;border-radius:8px;cursor:pointer;transition:background .2s}
+  .sent:hover{background:#FFF3D6}
+  .sent.active{background:linear-gradient(120deg,#FFE7A6,#FFD666);box-shadow:0 2px 0 rgba(227,154,22,.35) inset}
+  .py{display:block;font-family:"Nunito";font-size:14px;color:var(--mint);font-weight:700;letter-spacing:.3px;line-height:1.1;margin-bottom:-2px}
+  .pyword{display:inline-block;text-align:center;vertical-align:bottom;margin:0 1px}
+
+  .speedwrap{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .speedwrap label{font-family:"Baloo 2";font-weight:700;font-size:13px;color:var(--ink-soft);flex:none}
+  .speedbtns{display:flex;gap:6px;flex:1}
+  .sp{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;
+    font-family:"Baloo 2";font-weight:700;font-size:13px;cursor:pointer;color:var(--ink-soft)}
+  .sp.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-family:"Baloo 2";font-weight:700;
+    font-size:14px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .toggle .sw{width:44px;height:26px;background:var(--sky-deep);border-radius:999px;position:relative;transition:.2s;flex:none}
+  .toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;
+    border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.on .sw{background:var(--mint)}
+  .toggle.on .sw::after{left:21px}
+
+  .sentlist{margin-top:8px;border-top:1px dashed var(--line);padding-top:10px}
+  .sentlist h3{font-family:"Baloo 2";font-weight:700;font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+  .srow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .srow:last-child{border-bottom:none}
+  .srow .txt{flex:1;font-family:"Noto Sans SC";font-size:16px;line-height:1.4;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini{flex:none;width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    cursor:pointer;font-size:16px;display:grid;place-items:center;color:var(--ink)}
+  .mini:active{transform:translateY(1px)}
+  .mini.g{background:linear-gradient(150deg,var(--gold),var(--gold-deep));border-color:var(--gold-deep);color:#3d2a00}
+
+  .scorebox{text-align:center;padding:8px 0 4px;display:none}
+  .scorebox.show{display:block}
+  .bigstars{font-size:44px;letter-spacing:6px;line-height:1}
+  .pct{font-family:"Baloo 2";font-weight:800;font-size:40px;margin:6px 0 0}
+  .fb{font-family:"Baloo 2";font-weight:700;font-size:16px;margin:2px 0 0}
+  .fb.zh{font-family:"Noto Sans SC"}
+  .heard{background:var(--sky);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;
+    font-family:"Noto Sans SC";color:var(--ink-soft);text-align:left;line-height:1.7}
+  .heard .ok{color:var(--mint);font-weight:700}
+  .heard .miss{color:var(--coral-deep);font-weight:700;text-decoration:underline wavy}
+  audio{width:100%;margin-top:12px}
+  .pulse{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+
+  .note{font-size:12px;color:var(--ink-soft);text-align:center;margin:2px 4px 0;line-height:1.5}
+  .warn{background:#FFF3D6;border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;
+    font-size:12.5px;color:#6b4e00;margin-top:12px;line-height:1.5;display:none}
+  .warn.show{display:block}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" id="secBanner"></div>
+
+  <header>
+    <div class="logo">⭐</div>
+    <div><h1 id="appTitle">Reading Star<small>朗读小星星 · learn to read aloud</small></h1></div>
+    <button class="langbtn" id="langBtn">中文</button>
+  </header>
+
+  <div class="jar">
+    <div class="stars" id="jarStars">✨</div>
+    <div class="jarmeter">
+      <div class="jarnum"><b id="totalPts">0</b> <span data-en="points" data-zh="分">points</span></div>
+      <div class="jarlbl" id="jarLbl">Read aloud to fill your star jar!</div>
+    </div>
+    <button class="langbtn" id="resetPts" title="reset">↺</button>
+  </div>
+
+  <div class="steps">
+    <button class="step on" data-tab="0"><span class="n">📷</span><span data-en="Add text" data-zh="加文字">Add text</span></button>
+    <button class="step" data-tab="1"><span class="n">🔊</span><span data-en="Listen" data-zh="听朗读">Listen</span></button>
+    <button class="step" data-tab="2"><span class="n">🎤</span><span data-en="My turn" data-zh="我来读">My turn</span></button>
+  </div>
+
+  <!-- STEP 1 -->
+  <section id="tab0">
+    <div class="card">
+      <h2 data-en="1 · Add the composition" data-zh="第一步 · 加入作文">1 · Add the composition</h2>
+      <p class="hint" data-en="Snap a photo of the page, or type / paste the Chinese text. You can fix any words after." data-zh="拍下作文，或直接输入 / 粘贴中文。识别后可以修改。">Snap a photo of the page, or type / paste the Chinese text. You can fix any words after.</p>
+      <button class="btn gold" id="photoBtn">📷 <span data-en="Take / choose photo" data-zh="拍照 / 选图">Take / choose photo</span></button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" />
+      <div class="ocrbar" id="ocrBar"><div class="ocrfill" id="ocrFill"></div></div>
+      <div class="ocrmsg" id="ocrMsg"></div>
+      <textarea id="textInput" class="mt" placeholder="在这里输入或粘贴中文…"></textarea>
+      <div class="row mt">
+        <button class="btn ghost" id="clearBtn" data-en="Clear" data-zh="清空">Clear</button>
+        <button class="btn mint" id="goListen" data-en="Next: Listen →" data-zh="下一步：听朗读 →">Next: Listen →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="tab1" class="hide">
+    <div class="card">
+      <h2 data-en="2 · Listen &amp; follow" data-zh="第二步 · 听朗读">2 · Listen &amp; follow</h2>
+      <p class="hint" data-en="Play it read slowly and clearly. Tap any sentence to hear just that line. Save any part as an mp3 below." data-zh="慢慢清楚地朗读。点某一句只读那句。可在下面把任何部分存成 mp3。">Play it read slowly and clearly. Tap any sentence to hear just that line. Save any part as an mp3 below.</p>
+      <div class="reader" id="reader"></div>
+
+      <div class="speedwrap">
+        <label data-en="Speed" data-zh="速度">Speed</label>
+        <div class="speedbtns">
+          <button class="sp on" data-rate="0.6" data-en="Very slow" data-zh="很慢">Very slow</button>
+          <button class="sp" data-rate="0.8" data-en="Slow" data-zh="慢">Slow</button>
+          <button class="sp" data-rate="1" data-en="Normal" data-zh="正常">Normal</button>
+        </div>
+      </div>
+      <div class="toggle on mt" id="pyToggle"><span class="sw"></span><span data-en="Show pinyin" data-zh="显示拼音">Show pinyin</span></div>
+
+      <div class="row mt">
+        <button class="btn gold" id="playBtn">▶ <span data-en="Read to me" data-zh="读给我听">Read to me</span></button>
+        <button class="btn ghost" id="stopBtn" data-en="Stop" data-zh="停止">Stop</button>
+      </div>
+      <button class="btn mint mt" id="dlAllBtn">⬇ <span data-en="Save whole reading (mp3)" data-zh="保存整篇朗读 (mp3)">Save whole reading (mp3)</span></button>
+
+      <div class="sentlist" id="sentList">
+        <h3 data-en="Save each part as mp3" data-zh="逐句保存 mp3">Save each part as mp3</h3>
+        <div id="sentRows"></div>
+      </div>
+
+      <button class="btn mint mt" id="goRead" data-en="Next: My turn →" data-zh="下一步：我来读 →">Next: My turn →</button>
+      <div class="warn" id="ttsWarn"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="tab2" class="hide">
+    <div class="card">
+      <h2 data-en="3 · My turn to read" data-zh="第三步 · 我来读">3 · My turn to read</h2>
+      <p class="hint" data-en="Read the text out loud. Tap the mic to start, tap again when done to get your stars." data-zh="大声朗读。点麦克风开始，读完再点一次，看看拿几颗星。">Read the text out loud. Tap the mic to start, tap again when done to get your stars.</p>
+      <div class="reader" id="readerScore" style="font-size:26px"></div>
+
+      <button class="btn coral mt" id="recBtn">🎤 <span id="recLabel" data-en="Start reading" data-zh="开始朗读">Start reading</span></button>
+
+      <div class="scorebox" id="scoreBox">
+        <div class="bigstars" id="bigStars"></div>
+        <div class="pct" id="pctText"></div>
+        <div class="fb" id="fbEn"></div>
+        <div class="fb zh" id="fbZh"></div>
+        <div class="heard" id="heardBox"></div>
+        <audio id="playback" controls></audio>
+        <div class="row mt">
+          <button class="btn ghost" id="dlRecBtn" data-en="⬇ Save my reading (mp3)" data-zh="⬇ 保存我的录音 (mp3)">⬇ Save my reading (mp3)</button>
+          <button class="btn mint" id="againBtn" data-en="Try again" data-zh="再试一次">Try again</button>
+        </div>
+      </div>
+      <div class="warn" id="srWarn"></div>
+    </div>
+    <p class="note" id="footNote"></p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.25.0/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var lang = "en";
+  function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  /* secure-context banner ------------------------------------------------ */
+  function checkSecure(){
+    if(!window.isSecureContext && location.protocol!=="https:"){
+      var b=$("secBanner"); b.classList.add("show");
+      b.innerHTML = lang==="en"
+        ? "⚠️ Open this page from your portal address (https://…). Opened as a local file, the camera, microphone and saved audio will not work."
+        : "⚠️ 请从门户网址（https://…）打开本页。用本地文件打开时，相机、麦克风和保存音频都无法使用。";
+    } else { $("secBanner").classList.remove("show"); }
+  }
+
+  /* language -------------------------------------------------------------- */
+  function applyLang(){
+    document.querySelectorAll("[data-en]").forEach(function(el){
+      var t=el.getAttribute("data-"+lang); if(t!==null) el.textContent=t;
+    });
+    $("langBtn").textContent = lang==="en" ? "中文" : "EN";
+    updateJarLabel(); checkSecure(); renderReaders(); setFoot();
+  }
+  $("langBtn").addEventListener("click", function(){
+    lang = lang==="en"?"zh":"en"; store("rs_lang",lang); applyLang();
+  });
+
+  /* points ---------------------------------------------------------------- */
+  var totalPts = parseInt(load("rs_points")||"0",10)||0;
+  function renderPts(){
+    $("totalPts").textContent=totalPts;
+    var jar="",full=Math.min(5,Math.floor(totalPts/30));
+    for(var i=0;i<5;i++) jar += i<full?"⭐":"☆";
+    $("jarStars").textContent = totalPts>0?jar:"✨";
+  }
+  function updateJarLabel(){
+    var m={en:["Read aloud to fill your star jar!","Great start, keep going!","You are a reading star!","Amazing! You are shining bright!"],
+           zh:["大声朗读，装满星星罐！","好的开始，继续加油！","你是朗读小星星！","太棒了，闪闪发光！"]};
+    var i=totalPts>=150?3:totalPts>=90?2:totalPts>=30?1:0;
+    $("jarLbl").textContent=m[lang][i];
+  }
+  function addPts(n){ totalPts+=n; store("rs_points",String(totalPts)); renderPts(); updateJarLabel(); }
+  $("resetPts").addEventListener("click", function(){
+    var q=lang==="en"?"Reset all points to zero?":"把所有分数清零吗？";
+    if(confirm(q)){ totalPts=0; store("rs_points","0"); renderPts(); updateJarLabel(); }
+  });
+
+  /* tabs ------------------------------------------------------------------ */
+  function showTab(i){
+    [0,1,2].forEach(function(n){ $("tab"+n).classList.toggle("hide", n!==i); });
+    document.querySelectorAll(".step").forEach(function(b){
+      b.classList.toggle("on", parseInt(b.getAttribute("data-tab"),10)===i);
+    });
+    stopAudio(); window.scrollTo({top:0,behavior:"smooth"});
+    if(i===1||i===2) renderReaders();
+  }
+  document.querySelectorAll(".step").forEach(function(b){
+    b.addEventListener("click", function(){ showTab(parseInt(b.getAttribute("data-tab"),10)); });
+  });
+  $("goListen").addEventListener("click", function(){ syncText(); showTab(1); });
+  $("goRead").addEventListener("click", function(){ showTab(2); });
+
+  /* text ------------------------------------------------------------------ */
+  var fullText="";
+  function syncText(){ fullText=$("textInput").value.trim(); }
+  $("textInput").addEventListener("input", function(){ syncText(); });
+  $("clearBtn").addEventListener("click", function(){ $("textInput").value=""; syncText(); renderReaders(); });
+
+  /* OCR ------------------------------------------------------------------- */
+  $("photoBtn").addEventListener("click", function(){ $("photoInput").click(); });
+  $("photoInput").addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    if(typeof Tesseract==="undefined"){
+      $("ocrMsg").textContent = lang==="en"?"No internet for photo reading. Please type the text.":"无网络，无法识别，请手动输入。";
+      return;
+    }
+    var bar=$("ocrBar"),fill=$("ocrFill"),msg=$("ocrMsg");
+    bar.classList.add("show"); fill.style.width="4%";
+    msg.textContent = lang==="en"?"Reading the photo…":"正在识别图片…";
+    var url=URL.createObjectURL(file);
+    Tesseract.recognize(url,"chi_sim",{logger:function(m){
+      if(m.status==="recognizing text"){ fill.style.width=(10+m.progress*88)+"%"; }
+      else { msg.textContent=(lang==="en"?"Loading… ":"加载中… ")+(m.status||""); }
+    }}).then(function(res){
+      fill.style.width="100%";
+      var t=(res.data.text||"").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").trim();
+      if(!t){ throw new Error("empty"); }
+      $("textInput").value=t; syncText(); renderReaders();
+      msg.textContent = lang==="en"?"Done! Check the words and fix any mistakes.":"完成！请检查并修改错字。";
+      setTimeout(function(){ bar.classList.remove("show"); fill.style.width="0"; },1500);
+    }).catch(function(){
+      msg.textContent = lang==="en"?"Could not read that photo — please type or paste the text.":"无法识别，请手动输入或粘贴。";
+      bar.classList.remove("show");
+    }).finally(function(){ URL.revokeObjectURL(url); });
+  });
+
+  /* sentences & pinyin ---------------------------------------------------- */
+  function splitSentences(t){
+    if(!t) return [];
+    var parts=t.split(/(?<=[。！？!?\n])/), out=[];
+    parts.forEach(function(p){ if(p.trim()!=="") out.push(p.trim()); });
+    return out.length?out:[t];
+  }
+  var showPinyin=(load("rs_py")||"1")==="1";
+  function setPyToggle(){ $("pyToggle").classList.toggle("on",showPinyin); }
+  $("pyToggle").addEventListener("click", function(){
+    showPinyin=!showPinyin; store("rs_py",showPinyin?"1":"0"); setPyToggle(); renderReaders();
+  });
+  var pyReady=(typeof pinyinPro!=="undefined" && pinyinPro.pinyin);
+  function pinyinFor(ch){ if(!pyReady) return ""; try{ return pinyinPro.pinyin(ch,{toneType:"symbol"}); }catch(e){ return ""; } }
+
+  function buildSentenceHTML(sent){
+    if(showPinyin && pyReady){
+      var html="";
+      for(var i=0;i<sent.length;i++){
+        var c=sent[i];
+        if(/[\u4e00-\u9fff]/.test(c)) html+='<span class="pyword"><span class="py">'+pinyinFor(c)+'</span>'+c+'</span>';
+        else html+='<span class="pyword"><span class="py">&nbsp;</span>'+(c==="\n"?"<br>":c)+'</span>';
+      }
+      return html;
+    }
+    return sent.replace(/\n/g,"<br>");
+  }
+
+  function renderReaders(){
+    var sents=splitSentences(fullText);
+    ["reader","readerScore"].forEach(function(id){
+      var el=$(id); if(!el) return;
+      if(!fullText){ el.innerHTML='<span style="color:#9aa4bf;font-size:16px">'+(lang==="en"?"Add some text first ↑":"请先加入文字 ↑")+'</span>'; return; }
+      el.innerHTML="";
+      sents.forEach(function(s,idx){
+        var span=document.createElement("span");
+        span.className="sent"; span.setAttribute("data-i",idx); span.innerHTML=buildSentenceHTML(s);
+        if(id==="reader") span.addEventListener("click", function(){ playSentence(s,idx); });
+        el.appendChild(span);
+      });
+    });
+    setPyToggle();
+    renderSentRows(sents);
+  }
+
+  function renderSentRows(sents){
+    var box=$("sentRows"); if(!box) return; box.innerHTML="";
+    if(!fullText) return;
+    sents.forEach(function(s,idx){
+      var row=document.createElement("div"); row.className="srow";
+      var txt=document.createElement("div"); txt.className="txt"; txt.textContent=s;
+      var play=document.createElement("button"); play.className="mini"; play.textContent="▶";
+      play.addEventListener("click", function(){ playSentence(s,idx); });
+      var dl=document.createElement("button"); dl.className="mini g"; dl.textContent="⬇";
+      dl.addEventListener("click", function(){ downloadOne(s,idx,dl); });
+      row.appendChild(txt); row.appendChild(play); row.appendChild(dl);
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------------- AUDIO ENGINE (real mp3) ------------------------------ */
+  var TTS_URL="https://api.streamelements.com/kappa/v2/speech?voice=Zhiyu&text=";
+  var cache={};                 // sentence -> Blob
+  var rate=0.6;
+  var player=new Audio();
+  setPitch(player);
+  var token=0;                  // playback session token
+  var ttsOK=true;               // becomes false if service unreachable (fallback to web speech)
+  var synth=window.speechSynthesis, zhVoice=null;
+  function pickVoice(){ if(!synth) return; var v=synth.getVoices()||[];
+    zhVoice=v.find(function(x){return /zh[-_]CN/i.test(x.lang);})||v.find(function(x){return /^zh/i.test(x.lang);})||null; }
+  if(synth){ pickVoice(); synth.onvoiceschanged=pickVoice; }
+
+  function setPitch(el){ try{ el.preservesPitch=true; el.mozPreservesPitch=true; el.webkitPreservesPitch=true; }catch(e){} }
+
+  function fetchTTS(text){
+    var key=text;
+    if(cache[key]) return Promise.resolve(cache[key]);
+    return fetch(TTS_URL+encodeURIComponent(text)).then(function(r){
+      if(!r.ok) throw new Error("tts "+r.status);
+      return r.blob();
+    }).then(function(b){
+      if(!b || b.size<200) throw new Error("empty audio");
+      cache[key]=b; return b;
+    });
+  }
+
+  function stopAudio(){
+    token++;
+    try{ player.pause(); }catch(e){}
+    if(synth) try{ synth.cancel(); }catch(e){}
+    clearHighlight(); setPlayingUI(false);
+  }
+  function setPlayingUI(on){
+    var b=$("playBtn"); if(!b) return;
+    b.classList.toggle("pulse",!!on);
+  }
+  function clearHighlight(){ document.querySelectorAll("#reader .sent").forEach(function(s){ s.classList.remove("active"); }); }
+  function highlight(idx){
+    clearHighlight();
+    var el=document.querySelector('#reader .sent[data-i="'+idx+'"]');
+    if(el){ el.classList.add("active"); el.scrollIntoView({block:"center",behavior:"smooth"}); }
+  }
+
+  function playBlobWait(blob){
+    return new Promise(function(res){
+      try{ player.pause(); }catch(e){}
+      player.src=URL.createObjectURL(blob); setPitch(player);
+      player.playbackRate=rate; player.volume=1;
+      player.onended=function(){ res(); };
+      player.onerror=function(){ res(); };
+      var p=player.play(); if(p&&p.catch) p.catch(function(){ res(); });
+    });
+  }
+  function makeUtter(text){ var u=new SpeechSynthesisUtterance(text); u.lang="zh-CN"; u.rate=rate; u.pitch=1; u.volume=1; if(zhVoice) u.voice=zhVoice; return u; }
+  function speakWait(text){
+    return new Promise(function(res){
+      if(!synth){ res(); return; }
+      var u=makeUtter(text); u.onend=function(){res();}; u.onerror=function(){res();}; synth.speak(u);
+    });
+  }
+
+  function playSentence(text,idx){
+    stopAudio(); var my=++token; highlight(idx);
+    (ttsOK ? fetchTTS(text) : Promise.reject())
+      .then(function(b){ if(my!==token) return; return playBlobWait(b); },
+            function(){ ttsOK=false; if(my!==token) return; return speakWait(text); })
+      .then(function(){ if(my===token) clearHighlight(); });
+  }
+
+  $("playBtn").addEventListener("click", function(){ readAll(); });
+  $("stopBtn").addEventListener("click", stopAudio);
+
+  function readAll(){
+    if(!fullText) return;
+    stopAudio(); var my=++token; setPlayingUI(true);
+    var sents=splitSentences(fullText); var i=0;
+    function next(){
+      if(my!==token){ return; }
+      if(i>=sents.length){ clearHighlight(); setPlayingUI(false); return; }
+      highlight(i);
+      var s=sents[i]; i++;
+      (ttsOK ? fetchTTS(s) : Promise.reject())
+        .then(function(b){ if(my!==token) return; return playBlobWait(b); },
+              function(){ ttsOK=false; if(my!==token) return; return speakWait(s); })
+        .then(function(){ next(); });
+    }
+    next();
+  }
+
+  /* downloads ------------------------------------------------------------- */
+  function triggerDownload(blob,name){
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  }
+  function offlineAlert(){
+    alert(lang==="en"
+      ? "Saving mp3 needs internet, and the page must be opened from your portal (https). It cannot save when opened as a local file."
+      : "保存 mp3 需要网络，并且要从门户网址（https）打开，本地文件无法保存。");
+  }
+
+  $("dlAllBtn").addEventListener("click", function(){
+    if(!fullText) return;
+    var btn=$("dlAllBtn"); var old=btn.innerHTML;
+    btn.disabled=true; btn.textContent=lang==="en"?"Making mp3…":"生成中…";
+    var sents=splitSentences(fullText); var blobs=[]; var i=0;
+    function step(){
+      if(i>=sents.length){
+        triggerDownload(new Blob(blobs,{type:"audio/mpeg"}),"reading.mp3");
+        btn.disabled=false; btn.innerHTML=old; return;
+      }
+      fetchTTS(sents[i]).then(function(b){ blobs.push(b); i++; step(); })
+        .catch(function(){ btn.disabled=false; btn.innerHTML=old; offlineAlert(); });
+    }
+    step();
+  });
+
+  function downloadOne(text,idx,btn){
+    var old=btn.textContent; btn.textContent="…";
+    fetchTTS(text).then(function(b){ triggerDownload(b,"sentence-"+(idx+1)+".mp3"); btn.textContent=old; })
+      .catch(function(){ btn.textContent=old; offlineAlert(); });
+  }
+
+  /* speed ----------------------------------------------------------------- */
+  document.querySelectorAll(".sp").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".sp").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on"); rate=parseFloat(b.getAttribute("data-rate"));
+      player.playbackRate=rate;
+    });
+  });
+
+  /* ---------------- RECORD + SCORE --------------------------------------- */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var recog=null,mediaRec=null,chunks=[],recording=false,heardText="",recBlob=null;
+
+  function micAvailable(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+
+  function showSrWarn(){
+    var w=$("srWarn");
+    if(!micAvailable()){
+      w.classList.add("show");
+      w.textContent = lang==="en"
+        ? "Microphone unavailable. Open this page from your portal (https), not a local file, and allow mic access."
+        : "无法使用麦克风。请从门户网址（https）打开本页，并允许使用麦克风。";
+    } else if(!SR){
+      w.classList.add("show");
+      w.textContent = lang==="en"
+        ? "Auto-scoring needs Chrome. You can still record and listen back."
+        : "自动评分需要 Chrome。你仍然可以录音和回放。";
+    } else { w.classList.remove("show"); }
+  }
+
+  function setRecUI(state){
+    var btn=$("recBtn"),lbl=$("recLabel");
+    if(state==="rec"){ btn.classList.add("pulse"); btn.classList.remove("coral"); btn.classList.add("gold");
+      lbl.textContent=lang==="en"?"Reading… tap to finish":"朗读中… 点击结束"; }
+    else{ btn.classList.remove("pulse"); btn.classList.add("coral"); btn.classList.remove("gold");
+      lbl.textContent=lang==="en"?"Start reading":"开始朗读"; }
+  }
+
+  $("recBtn").addEventListener("click", function(){
+    if(!fullText){ alert(lang==="en"?"Add text first.":"请先加入文字。"); return; }
+    if(!micAvailable()){ showSrWarn(); return; }
+    if(recording){ stopRecording(); } else { startRecording(); }
+  });
+
+  function startRecording(){
+    heardText=""; recBlob=null; $("scoreBox").classList.remove("show");
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      chunks=[];
+      var mime=MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":(MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"");
+      mediaRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+      mediaRec.ondataavailable=function(e){ if(e.data.size>0) chunks.push(e.data); };
+      mediaRec.onstop=function(){
+        recBlob=new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"});
+        $("playback").src=URL.createObjectURL(recBlob);
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        finishScore();
+      };
+      mediaRec.start();
+      if(SR){
+        recog=new SR(); recog.lang="zh-CN"; recog.continuous=true; recog.interimResults=false;
+        recog.onresult=function(ev){ for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal) heardText+=ev.results[i][0].transcript; } };
+        recog.onerror=function(){};
+        try{ recog.start(); }catch(e){}
+      }
+      recording=true; setRecUI("rec");
+    }).catch(function(){
+      alert(lang==="en"?"Please allow microphone access.":"请允许使用麦克风。");
+    });
+  }
+  function stopRecording(){
+    recording=false; setRecUI("idle");
+    if(recog){ try{ recog.stop(); }catch(e){} }
+    if(mediaRec && mediaRec.state!=="inactive") mediaRec.stop();
+  }
+
+  function cleanChars(s){ return (s||"").replace(/[^\u4e00-\u9fff]/g,"").split(""); }
+  function lcsLen(a,b){
+    var n=a.length,m=b.length; if(!n||!m) return 0;
+    var prev=new Array(m+1).fill(0),cur=new Array(m+1).fill(0);
+    for(var i=1;i<=n;i++){ for(var j=1;j<=m;j++){ cur[j]=a[i-1]===b[j-1]?prev[j-1]+1:Math.max(prev[j],cur[j-1]); } var t=prev;prev=cur;cur=t; }
+    return prev[m];
+  }
+  function markMatched(t,h){ var matched=new Array(t.length).fill(false),j=0;
+    for(var i=0;i<t.length&&j<h.length;i++){ var k=h.indexOf(t[i],j); if(k!==-1){ matched[i]=true; j=k+1; } } return matched; }
+
+  function finishScore(){
+    var target=cleanChars(fullText), heard=cleanChars(heardText), pct;
+    if(!SR || heard.length===0) pct=null;
+    else { pct=Math.round(100*lcsLen(target,heard)/Math.max(1,target.length)); if(pct>100) pct=100; }
+
+    var box=$("scoreBox"); box.classList.add("show");
+    if(pct===null){
+      $("bigStars").textContent="🎧";
+      $("pctText").textContent=lang==="en"?"Recorded!":"已录音！";
+      $("fbEn").textContent=lang==="en"?"Listen back to your reading below.":""; $("fbEn").classList.toggle("hide",lang!=="en");
+      $("fbZh").textContent=lang==="zh"?"在下面回放你的朗读。":""; $("fbZh").classList.toggle("hide",lang!=="zh");
+      $("heardBox").innerHTML=""; return;
+    }
+    var stars=pct>=90?3:pct>=70?2:pct>=50?1:0, pts=pct>=90?30:pct>=70?20:pct>=50?10:5;
+    var sHtml=""; for(var s=0;s<3;s++) sHtml+= s<stars?"⭐":"☆"; $("bigStars").textContent=sHtml;
+    $("pctText").textContent=pct+"%";
+    var fb={en:["Keep practising, you can do it!","Nice reading!","Great job, so clear!","Wow! Reading star! ⭐"],
+            zh:["继续练习，你可以的！","读得不错！","很棒，很清楚！","哇！朗读小星星！⭐"]};
+    var fi=pct>=90?3:pct>=70?2:pct>=50?1:0;
+    $("fbEn").textContent=lang==="en"?fb.en[fi]:""; $("fbEn").classList.toggle("hide",lang!=="en");
+    $("fbZh").textContent=lang==="zh"?fb.zh[fi]:""; $("fbZh").classList.toggle("hide",lang!=="zh");
+    var matched=markMatched(target,heard), html=(lang==="en"?"Words you read: ":"读到的字：");
+    for(var i=0;i<target.length;i++) html+='<span class="'+(matched[i]?"ok":"miss")+'">'+target[i]+'</span>';
+    $("heardBox").innerHTML=html;
+    addPts(pts);
+  }
+
+  $("againBtn").addEventListener("click", function(){ $("scoreBox").classList.remove("show"); setRecUI("idle"); });
+
+  $("dlRecBtn").addEventListener("click", function(){
+    if(!recBlob) return;
+    var btn=$("dlRecBtn"), old=btn.textContent;
+    btn.textContent=lang==="en"?"Making mp3…":"生成中…"; btn.disabled=true;
+    toMp3(recBlob).then(function(mp3){ triggerDownload(mp3,"my-reading.mp3"); })
+      .catch(function(){ var ext=(recBlob.type.indexOf("mp4")>=0)?"m4a":"webm"; triggerDownload(recBlob,"my-reading."+ext); })
+      .finally(function(){ btn.disabled=false; btn.textContent=old; });
+  });
+
+  function toMp3(blob){
+    return new Promise(function(resolve,reject){
+      if(typeof lamejs==="undefined"){ reject(); return; }
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC){ reject(); return; }
+      var ac=new AC();
+      blob.arrayBuffer().then(function(buf){
+        ac.decodeAudioData(buf, function(audio){
+          try{
+            var ch=audio.numberOfChannels>0?audio.getChannelData(0):new Float32Array(0);
+            var enc=new lamejs.Mp3Encoder(1,audio.sampleRate,128), pcm=floatToInt16(ch);
+            var block=1152,out=[];
+            for(var i=0;i<pcm.length;i+=block){ var b2=enc.encodeBuffer(pcm.subarray(i,i+block)); if(b2.length>0) out.push(new Int8Array(b2)); }
+            var end=enc.flush(); if(end.length>0) out.push(new Int8Array(end));
+            resolve(new Blob(out,{type:"audio/mp3"}));
+          }catch(e){ reject(e); }
+        }, function(){ reject(); });
+      }).catch(reject);
+    });
+  }
+  function floatToInt16(f){ var o=new Int16Array(f.length); for(var i=0;i<f.length;i++){ var s=Math.max(-1,Math.min(1,f[i])); o[i]=s<0?s*0x8000:s*0x7FFF; } return o; }
+
+  function setFoot(){
+    $("footNote").textContent = lang==="en"
+      ? "Best in Chrome, on your portal (https). Photo reading, microphone and saved audio need internet."
+      : "在 Chrome、门户网址（https）下效果最好。识别、麦克风和保存音频需要网络。";
+  }
+
+  /* init ------------------------------------------------------------------ */
+  lang=(load("rs_lang")==="zh")?"zh":"en";
+  renderPts(); applyLang(); setPyToggle(); renderReaders(); showSrWarn();
+})();
+</script>
+</body>
+</html>
