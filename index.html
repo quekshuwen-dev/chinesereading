@@ -137,12 +137,28 @@
   .warn{background:#FFF3D6;border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;
     font-size:12.5px;color:#6b4e00;margin-top:12px;line-height:1.5;display:none}
   .warn.show{display:block}
+  .savenote{font-size:12.5px;color:var(--mint);font-weight:700;margin-top:8px;display:none}
+  .savenote.show{display:block}
+  a.btn{text-decoration:none}
+  .sharebox{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .sharebox h3{font-family:"Baloo 2";font-weight:800;font-size:15px;margin:0 0 4px}
+  .linkhelp{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin:2px 0 0}
+  .linkrow{display:flex;gap:8px;margin-top:10px}
+  .linkrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+    font-size:12px;font-family:"Nunito";color:var(--ink);background:#fff}
+  .copybtn{flex:none;width:auto;padding:11px 16px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    font-family:"Baloo 2";font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;
+    max-width:90%;text-align:center}
+  .toast.show{opacity:1}
   .hide{display:none !important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="banner" id="secBanner"></div>
+  <div class="toast" id="toast"></div>
 
   <header>
     <div class="logo">⭐</div>
@@ -169,15 +185,23 @@
   <section id="tab0">
     <div class="card">
       <h2 data-en="1 · Add the composition" data-zh="第一步 · 加入作文">1 · Add the composition</h2>
-      <p class="hint" data-en="Snap a photo of the page, or type / paste the Chinese text. You can fix any words after." data-zh="拍下作文，或直接输入 / 粘贴中文。识别后可以修改。">Snap a photo of the page, or type / paste the Chinese text. You can fix any words after.</p>
-      <button class="btn gold" id="photoBtn">📷 <span data-en="Take / choose photo" data-zh="拍照 / 选图">Take / choose photo</span></button>
-      <input type="file" id="photoInput" accept="image/*" capture="environment" />
-      <div class="ocrbar" id="ocrBar"><div class="ocrfill" id="ocrFill"></div></div>
-      <div class="ocrmsg" id="ocrMsg"></div>
+      <p class="hint" data-en="Type or paste the Chinese text. To read it from a photo, open the tool below, copy the text, then paste it here. Your text is saved on this device automatically." data-zh="输入或粘贴中文。要从照片取字，点开下面的工具，复制文字再粘贴到这里。文字会自动保存在此设备。">Type or paste the Chinese text. To read it from a photo, open the tool below, copy the text, then paste it here. Your text is saved on this device automatically.</p>
+      <a class="btn ghost" id="ocrLink" href="https://www.imagetotext.info/" target="_blank" rel="noopener">🖼️ <span data-en="Get text from a photo (imagetotext.info)" data-zh="从照片取文字 (imagetotext.info)">Get text from a photo (imagetotext.info)</span></a>
       <textarea id="textInput" class="mt" placeholder="在这里输入或粘贴中文…"></textarea>
+      <div class="savenote" id="saveNote" data-en="Saved on this device ✓" data-zh="已保存到此设备 ✓">Saved on this device ✓</div>
       <div class="row mt">
-        <button class="btn ghost" id="clearBtn" data-en="Clear" data-zh="清空">Clear</button>
+        <button class="btn ghost" id="clearBtn" data-en="Clear saved" data-zh="清空">Clear saved</button>
         <button class="btn mint" id="goListen" data-en="Next: Listen →" data-zh="下一步：听朗读 →">Next: Listen →</button>
+      </div>
+
+      <div class="sharebox">
+        <h3 data-en="Share link" data-zh="分享链接">Share link</h3>
+        <p class="linkhelp" data-en="Anyone with this link opens the same text — they can listen and record their reading for marking. No need to re-enter it. The link keeps working until you create a new one." data-zh="任何人打开此链接都会看到同一段文字，可以听朗读并录音评分，不用重新输入。链接会一直有效，直到你重新生成。">Anyone with this link opens the same text — they can listen and record their reading for marking. No need to re-enter it. The link keeps working until you create a new one.</p>
+        <button class="btn gold mt" id="makeLink">🔗 <span data-en="Create share link" data-zh="生成分享链接">Create share link</span></button>
+        <div class="linkrow hide" id="linkOut">
+          <input id="linkField" readonly />
+          <button class="btn ghost copybtn" id="copyLink" data-en="Copy" data-zh="复制">Copy</button>
+        </div>
       </div>
     </div>
   </section>
@@ -242,9 +266,9 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.25.0/dist/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -258,8 +282,8 @@
     if(!window.isSecureContext && location.protocol!=="https:"){
       var b=$("secBanner"); b.classList.add("show");
       b.innerHTML = lang==="en"
-        ? "⚠️ Open this page from your portal address (https://…). Opened as a local file, the camera, microphone and saved audio will not work."
-        : "⚠️ 请从门户网址（https://…）打开本页。用本地文件打开时，相机、麦克风和保存音频都无法使用。";
+        ? "⚠️ Open this page from your portal / GitHub Pages address (https://…). Opened as a local file, the microphone and saved audio will not work."
+        : "⚠️ 请从门户 / GitHub Pages 网址（https://…）打开本页。用本地文件打开时，麦克风和保存音频都无法使用。";
     } else { $("secBanner").classList.remove("show"); }
   }
 
@@ -313,36 +337,53 @@
   /* text ------------------------------------------------------------------ */
   var fullText="";
   function syncText(){ fullText=$("textInput").value.trim(); }
-  $("textInput").addEventListener("input", function(){ syncText(); });
-  $("clearBtn").addEventListener("click", function(){ $("textInput").value=""; syncText(); renderReaders(); });
-
-  /* OCR ------------------------------------------------------------------- */
-  $("photoBtn").addEventListener("click", function(){ $("photoInput").click(); });
-  $("photoInput").addEventListener("change", function(e){
-    var file=e.target.files&&e.target.files[0]; if(!file) return;
-    if(typeof Tesseract==="undefined"){
-      $("ocrMsg").textContent = lang==="en"?"No internet for photo reading. Please type the text.":"无网络，无法识别，请手动输入。";
-      return;
-    }
-    var bar=$("ocrBar"),fill=$("ocrFill"),msg=$("ocrMsg");
-    bar.classList.add("show"); fill.style.width="4%";
-    msg.textContent = lang==="en"?"Reading the photo…":"正在识别图片…";
-    var url=URL.createObjectURL(file);
-    Tesseract.recognize(url,"chi_sim",{logger:function(m){
-      if(m.status==="recognizing text"){ fill.style.width=(10+m.progress*88)+"%"; }
-      else { msg.textContent=(lang==="en"?"Loading… ":"加载中… ")+(m.status||""); }
-    }}).then(function(res){
-      fill.style.width="100%";
-      var t=(res.data.text||"").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").trim();
-      if(!t){ throw new Error("empty"); }
-      $("textInput").value=t; syncText(); renderReaders();
-      msg.textContent = lang==="en"?"Done! Check the words and fix any mistakes.":"完成！请检查并修改错字。";
-      setTimeout(function(){ bar.classList.remove("show"); fill.style.width="0"; },1500);
-    }).catch(function(){
-      msg.textContent = lang==="en"?"Could not read that photo — please type or paste the text.":"无法识别，请手动输入或粘贴。";
-      bar.classList.remove("show");
-    }).finally(function(){ URL.revokeObjectURL(url); });
+  $("textInput").addEventListener("input", function(){ syncText(); saveLocal(); $("linkOut").classList.add("hide"); });
+  $("clearBtn").addEventListener("click", function(){
+    if(fullText && !confirm(lang==="en"?"Clear the saved text?":"清空已保存的文字吗？")) return;
+    $("textInput").value=""; syncText();
+    try{ localStorage.removeItem("rs_text"); }catch(e){}
+    $("saveNote").classList.remove("show"); $("linkOut").classList.add("hide");
+    try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(e){}
+    renderReaders();
   });
+
+  /* save + share ---------------------------------------------------------- */
+  var toastT;
+  function toast(msg){ var el=$("toast"); if(!el) return; el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove("show"); },2600); }
+
+  function saveLocal(){
+    if(fullText){ store("rs_text",fullText); $("saveNote").classList.add("show"); }
+    else { $("saveNote").classList.remove("show"); }
+  }
+
+  function encodeText(t){
+    try{ if(window.LZString) return "lz:"+LZString.compressToEncodedURIComponent(t); }catch(e){}
+    return "u:"+encodeURIComponent(t);
+  }
+  function decodeText(s){
+    if(s.indexOf("lz:")===0){ try{ return LZString.decompressFromEncodedURIComponent(s.slice(3))||""; }catch(e){ return ""; } }
+    if(s.indexOf("u:")===0){ try{ return decodeURIComponent(s.slice(2)); }catch(e){ return ""; } }
+    try{ return decodeURIComponent(s); }catch(e){ return ""; }
+  }
+  function selectField(){ var f=$("linkField"); f.focus(); f.select(); try{ f.setSelectionRange(0,99999); }catch(e){} }
+  function copyToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ toast(lang==="en"?"Link copied!":"链接已复制！"); },
+        function(){ selectField(); toast(lang==="en"?"Copy the link below":"请复制下面的链接"); });
+    } else { selectField(); toast(lang==="en"?"Copy the link below":"请复制下面的链接"); }
+  }
+  $("makeLink").addEventListener("click", function(){
+    syncText();
+    if(!fullText){ toast(lang==="en"?"Add some text first":"请先输入文字"); return; }
+    saveLocal();
+    var base=location.href.split("#")[0];
+    var link=base+"#t="+encodeText(fullText);
+    $("linkField").value=link; $("linkOut").classList.remove("hide");
+    copyToClipboard(link);
+  });
+  $("copyLink").addEventListener("click", function(){ copyToClipboard($("linkField").value); });
 
   /* sentences & pinyin ---------------------------------------------------- */
   function splitSentences(t){
@@ -674,13 +715,19 @@
 
   function setFoot(){
     $("footNote").textContent = lang==="en"
-      ? "Best in Chrome, on your portal (https). Photo reading, microphone and saved audio need internet."
-      : "在 Chrome、门户网址（https）下效果最好。识别、麦克风和保存音频需要网络。";
+      ? "Best in Chrome, on your portal / GitHub Pages (https). Microphone and saved audio need internet."
+      : "在 Chrome、门户 / GitHub Pages 网址（https）下效果最好。麦克风和保存音频需要网络。";
   }
 
   /* init ------------------------------------------------------------------ */
   lang=(load("rs_lang")==="zh")?"zh":"en";
+  var fromLink=false;
+  var h=location.hash||"";
+  if(h.indexOf("#t=")===0){ var lt=decodeText(h.slice(3)); if(lt){ $("textInput").value=lt; fromLink=true; } }
+  if(!fromLink){ var saved=load("rs_text"); if(saved){ $("textInput").value=saved; } }
+  syncText();
   renderPts(); applyLang(); setPyToggle(); renderReaders(); showSrWarn();
+  if(fromLink){ store("rs_text",fullText); showTab(1); setTimeout(function(){ toast(lang==="en"?"Loaded shared text ✓":"已载入分享的文字 ✓"); },400); }
 })();
 </script>
 </body>
