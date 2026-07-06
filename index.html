@@ -85,11 +85,14 @@
   .ocrfill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .2s}
   .ocrmsg{font-size:12.5px;color:var(--ink-soft);margin-top:6px;text-align:center;font-weight:700}
 
-  .reader{font-family:"Noto Sans SC";font-size:30px;line-height:1.95;letter-spacing:1px;background:#fff;
-    border:1.5px solid var(--line);border-radius:16px;padding:18px 16px;min-height:80px}
-  .sent{padding:2px 5px;border-radius:8px;cursor:pointer;transition:background .2s}
-  .sent:hover{background:#FFF3D6}
-  .sent.active{background:linear-gradient(120deg,#FFE7A6,#FFD666);box-shadow:0 2px 0 rgba(227,154,22,.35) inset}
+  .reader{font-family:"Noto Sans SC";font-size:28px;letter-spacing:.5px;background:#fff;
+    border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:80px}
+  .sent{display:block;padding:10px 12px;border-radius:12px;cursor:pointer;
+    transition:background .18s;line-height:1.75;margin-bottom:4px;border:1.5px solid transparent}
+  .sent:last-child{margin-bottom:0}
+  .sent:hover{background:#FFF3D6;border-color:#f5e0a0}
+  .sent.active{background:linear-gradient(120deg,#FFE7A6,#FFD666);border-color:var(--gold-deep);
+    box-shadow:0 3px 0 rgba(227,154,22,.25) inset}
   .py{display:block;font-family:"Nunito";font-size:14px;color:var(--mint);font-weight:700;letter-spacing:.3px;line-height:1.1;margin-bottom:-2px}
   .pyword{display:inline-block;text-align:center;vertical-align:bottom;margin:0 1px}
 
@@ -208,12 +211,13 @@
 
   <!-- STEP 2 -->
   <section id="tab1" class="hide">
-    <div class="card">
+    <!-- Controls card: always visible at the top -->
+    <div class="card" style="padding-bottom:14px">
       <h2 data-en="2 · Listen &amp; follow" data-zh="第二步 · 听朗读">2 · Listen &amp; follow</h2>
-      <p class="hint" data-en="Play it read slowly and clearly. Tap any sentence to hear just that line. Save any part as an mp3 below." data-zh="慢慢清楚地朗读。点某一句只读那句。可在下面把任何部分存成 mp3。">Play it read slowly and clearly. Tap any sentence to hear just that line. Save any part as an mp3 below.</p>
-      <div class="reader" id="reader"></div>
+      <p class="hint" style="margin-bottom:12px" data-en="Tap ▶ to hear the whole text. In the text below, tap any line to replay just that sentence." data-zh="点 ▶ 听整篇朗读。在下方文字里点任意一行，可单独重听那句。">Tap ▶ to hear the whole text. In the text below, tap any line to replay just that sentence.</p>
 
-      <div class="speedwrap">
+      <!-- Speed picker -->
+      <div class="speedwrap" style="margin-top:0">
         <label data-en="Speed" data-zh="速度">Speed</label>
         <div class="speedbtns">
           <button class="sp on" data-rate="0.6" data-en="Very slow" data-zh="很慢">Very slow</button>
@@ -221,33 +225,42 @@
           <button class="sp" data-rate="1" data-en="Normal" data-zh="正常">Normal</button>
         </div>
       </div>
+
+      <!-- Pinyin toggle -->
       <div class="toggle on mt" id="pyToggle"><span class="sw"></span><span data-en="Show pinyin" data-zh="显示拼音">Show pinyin</span></div>
 
+      <!-- Play / Stop -->
       <div class="row mt">
         <button class="btn gold" id="playBtn">▶ <span data-en="Read to me" data-zh="读给我听">Read to me</span></button>
         <button class="btn ghost" id="stopBtn" data-en="Stop" data-zh="停止">Stop</button>
       </div>
+
+      <!-- Download whole -->
       <button class="btn mint mt" id="dlAllBtn">⬇ <span data-en="Save whole reading (mp3)" data-zh="保存整篇朗读 (mp3)">Save whole reading (mp3)</span></button>
 
-      <div class="sentlist" id="sentList">
-        <h3 data-en="Save each part as mp3" data-zh="逐句保存 mp3">Save each part as mp3</h3>
+      <!-- Next step -->
+      <button class="btn ghost mt" id="goRead" style="border-color:var(--mint);color:var(--mint)" data-en="Next: My turn →" data-zh="下一步：我来读 →">Next: My turn →</button>
+      <div class="warn" id="ttsWarn"></div>
+    </div>
+
+    <!-- Reader card: text with per-line tap + download -->
+    <div class="card">
+      <div class="reader" id="reader"></div>
+      <div class="sentlist" id="sentList" style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">
+        <h3 data-en="Save each sentence as mp3" data-zh="逐句保存 mp3">Save each sentence as mp3</h3>
         <div id="sentRows"></div>
       </div>
-
-      <button class="btn mint mt" id="goRead" data-en="Next: My turn →" data-zh="下一步：我来读 →">Next: My turn →</button>
-      <div class="warn" id="ttsWarn"></div>
     </div>
   </section>
 
   <!-- STEP 3 -->
   <section id="tab2" class="hide">
+    <!-- Controls at top -->
     <div class="card">
       <h2 data-en="3 · My turn to read" data-zh="第三步 · 我来读">3 · My turn to read</h2>
-      <p class="hint" data-en="Read the text out loud. Tap the mic to start, tap again when done to get your stars." data-zh="大声朗读。点麦克风开始，读完再点一次，看看拿几颗星。">Read the text out loud. Tap the mic to start, tap again when done to get your stars.</p>
-      <div class="reader" id="readerScore" style="font-size:26px"></div>
-
-      <button class="btn coral mt" id="recBtn">🎤 <span id="recLabel" data-en="Start reading" data-zh="开始朗读">Start reading</span></button>
-
+      <p class="hint" data-en="Read the text below out loud. Tap the mic to start, tap again when done to get your stars." data-zh="大声朗读下方文字。点麦克风开始，读完再点一次，看看拿几颗星。">Read the text below out loud. Tap the mic to start, tap again when done to get your stars.</p>
+      <button class="btn coral" id="recBtn">🎤 <span id="recLabel" data-en="Start reading" data-zh="开始朗读">Start reading</span></button>
+      <div class="warn" id="srWarn"></div>
       <div class="scorebox" id="scoreBox">
         <div class="bigstars" id="bigStars"></div>
         <div class="pct" id="pctText"></div>
@@ -260,7 +273,10 @@
           <button class="btn mint" id="againBtn" data-en="Try again" data-zh="再试一次">Try again</button>
         </div>
       </div>
-      <div class="warn" id="srWarn"></div>
+    </div>
+    <!-- Reader below -->
+    <div class="card">
+      <div class="reader" id="readerScore" style="font-size:26px"></div>
     </div>
     <p class="note" id="footNote"></p>
   </section>
@@ -388,8 +404,14 @@
   /* sentences & pinyin ---------------------------------------------------- */
   function splitSentences(t){
     if(!t) return [];
-    var parts=t.split(/(?<=[。！？!?\n])/), out=[];
-    parts.forEach(function(p){ if(p.trim()!=="") out.push(p.trim()); });
+    // Split on newlines first to honour the user's own numbering / line structure.
+    // Then within each line, further split on sentence-end punctuation for short TTS chunks.
+    var lines=t.split("\n"), out=[];
+    lines.forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var parts=line.split(/(?<=[。！？!?])/);
+      parts.forEach(function(p){ p=p.trim(); if(p) out.push(p); });
+    });
     return out.length?out:[t];
   }
   var showPinyin=(load("rs_py")||"1")==="1";
